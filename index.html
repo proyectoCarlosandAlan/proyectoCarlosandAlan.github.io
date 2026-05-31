@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Donantes y Receptores</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e6f7ff;
+            margin: 0;
+            padding: 20px;
+            color: #003366;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-button {
+            background: #ffffff;
+            border: 1px solid #99ccff;
+            border-radius: 10px;
+            color: #003366;
+            cursor: pointer;
+            padding: 12px 22px;
+            font-weight: 700;
+            transition: background .2s ease;
+        }
+        .tab-button.active {
+            background: #99ccff;
+            color: #002147;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        .grid {
+            display: grid;
+            gap: 16px 24px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .grid label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: block;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #c0ddea;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        button {
+            border: none;
+            border-radius: 10px;
+            background: #003366;
+            color: white;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        button:hover {
+            background: #002147;
+        }
+        .resultado {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #f2fbff;
+            border: 1px solid #99ccff;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            min-height: 80px;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registro de Donantes y Receptores</h1>
+        <div class="tabs">
+            <button class="tab-button active" id="tabDonante" onclick="mostrarTab('donante')">Donante</button>
+            <button class="tab-button" id="tabReceptor" onclick="mostrarTab('receptor')">Receptor</button>
+        </div>
+
+        <div class="card" id="panelDonante">
+            <h2>Donante</h2>
+            <div class="grid">
+                <div>
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" placeholder="Ej. Juan Pérez">
+                </div>
+                <div>
+                    <label for="edad">Edad</label>
+                    <input type="number" id="edad" min="0" placeholder="Ej. 28">
+                </div>
+                <div>
+                    <label for="sexo">Sexo</label>
+                    <select id="sexo" onchange="actualizarEmbarazo()">
+                        <option value="H">Hombre</option>
+                        <option value="M">Mujer</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="curp">CURP</label>
+                    <input type="text" id="curp" placeholder="Opcional">
+                </div>
+                <div>
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" id="telefono" placeholder="Ej. 5512345678">
+                </div>
+                <div>
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" id="correo" placeholder="Ej. correo@dominio.com">
+                </div>
+                <div>
+                    <label for="direccion">Dirección</label>
+                    <input type="text" id="direccion" placeholder="Calle y número">
+                </div>
+                <div>
+                    <label for="tipoSangre">Tipo de sangre</label>
+                    <select id="tipoSangre">
+                        <option>A+</option>
+                        <option>A-</option>
+                        <option>B+</option>
+                        <option>B-</option>
+                        <option>AB+</option>
+                        <option>AB-</option>
+                        <option>O+</option>
+                        <option>O-</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="factorRh">Factor Rh</label>
+                    <select id="factorRh">
+                        <option>+</option>
+                        <option>-</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="peso">Peso (kg)</label>
+                    <input type="number" id="peso" min="0" step="0.1" placeholder="Ej. 72.5">
+                </div>
+                <div>
+                    <label for="ultimaDonacion">Fecha de última donación</label>
+                    <input type="text" id="ultimaDonacion" placeholder="Ej. 2025-12-01">
+                </div>
+                <div id="filaEmbarazo" class="hidden">
+                    <label for="embarazada">¿Está embarazada o lactando?</label>
+                    <select id="embarazada">
+                        <option value="si">si</option>
+                        <option value="no">no</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="enfermedades">¿Tiene enfermedades que impidan donar?</label>
+                    <select id="enfermedades">
+                        <option value="no">no</option>
+                        <option value="si">si</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="cirugias">¿Ha tenido cirugías en los últimos 6 meses?</label>
+                    <select id="cirugias">
+                        <option value="no">no</option>
+                        <option value="si">si</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tatuajes">¿Se tatuó hace menos de un año?</label>
+                    <select id="tatuajes">
+                        <option value="no">no</option>
+                        <option value="si">si</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="medicamentos">¿Tomó medicamento en las últimas 48 horas?</label>
+                    <select id="medicamentos">
+                        <option value="no">no</option>
+                        <option value="si">si</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="alcohol">¿Tomó alcohol en las últimas 48 horas?</label>
+                    <select id="alcohol">
+                        <option value="no">no</option>
+                        <option value="si">si</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="disponible">¿Disponible para donar?</label>
+                    <select id="disponible">
+                        <option value="si">si</option>
+                        <option value="no">no</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="fechaRegistro">Fecha de registro</label>
+                    <input type="text" id="fechaRegistro" placeholder="Ej. 2026-05-31">
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" onclick="registrarDonante()">Registrar donante</button>
+            </div>
+            <div id="donanteResultado" class="resultado"></div>
+        </div>
+
+        <div class="card hidden" id="panelReceptor">
+            <h2>Receptor</h2>
+            <div class="grid">
+                <div>
+                    <label for="receptorNombre">Nombre completo</label>
+                    <input type="text" id="receptorNombre" placeholder="Ej. María López">
+                </div>
+                <div>
+                    <label for="receptorTelefono">Teléfono</label>
+                    <input type="text" id="receptorTelefono" placeholder="Ej. 5512345678">
+                </div>
+                <div>
+                    <label for="receptorCorreo">Correo electrónico</label>
+                    <input type="email" id="receptorCorreo" placeholder="Ej. correo@dominio.com">
+                </div>
+                <div>
+                    <label for="receptorCiudad">Ciudad o municipio</label>
+                    <input type="text" id="receptorCiudad" placeholder="Ej. Ciudad de México">
+                </div>
+                <div class="full-width">
+                    <label for="receptorTipo">Tipo de sangre que necesita</label>
+                    <select id="receptorTipo">
+                        <option>A+</option>
+                        <option>A-</option>
+                        <option>B+</option>
+                        <option>B-</option>
+                        <option>AB+</option>
+                        <option>AB-</option>
+                        <option>O+</option>
+                        <option>O-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" onclick="buscarDonanteReceptor()">Buscar donantes compatibles</button>
+            </div>
+            <div id="receptorResultado" class="resultado"></div>
+        </div>
+    </div>
+
+    <script>
+        const COMPATIBILIDAD = {
+            "A+": ["A+", "A-", "O+", "O-"],
+            "A-": ["A-", "O-"],
+            "B+": ["B+", "B-", "O+", "O-"],
+            "B-": ["B-", "O-"],
+            "AB+": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+            "AB-": ["A-", "B-", "AB-", "O-"],
+            "O+": ["O+", "O-"],
+            "O-": ["O-"]
+        };
+
+        let donantes = [];
+
+        function mostrarTab(tab) {
+            document.getElementById('tabDonante').classList.toggle('active', tab === 'donante');
+            document.getElementById('tabReceptor').classList.toggle('active', tab === 'receptor');
+            document.getElementById('panelDonante').classList.toggle('hidden', tab !== 'donante');
+            document.getElementById('panelReceptor').classList.toggle('hidden', tab !== 'receptor');
+        }
+
+        function actualizarEmbarazo() {
+            const sexo = document.getElementById('sexo').value;
+            const filaEmbarazo = document.getElementById('filaEmbarazo');
+            if (sexo === 'M') {
+                filaEmbarazo.classList.remove('hidden');
+            } else {
+                filaEmbarazo.classList.add('hidden');
+            }
+        }
+
+        function limpiarFormularioDonante() {
+            document.getElementById('nombre').value = '';
+            document.getElementById('edad').value = '';
+            document.getElementById('sexo').value = 'H';
+            document.getElementById('curp').value = '';
+            document.getElementById('telefono').value = '';
+            document.getElementById('correo').value = '';
+            document.getElementById('direccion').value = '';
+            document.getElementById('tipoSangre').value = 'A+';
+            document.getElementById('factorRh').value = '+';
+            document.getElementById('peso').value = '';
+            document.getElementById('ultimaDonacion').value = '';
+            document.getElementById('embarazada').value = 'si';
+            document.getElementById('enfermedades').value = 'no';
+            document.getElementById('cirugias').value = 'no';
+            document.getElementById('tatuajes').value = 'no';
+            document.getElementById('medicamentos').value = 'no';
+            document.getElementById('alcohol').value = 'no';
+            document.getElementById('disponible').value = 'si';
+            document.getElementById('fechaRegistro').value = '';
+            actualizarEmbarazo();
+        }
+
+        function registrarDonante() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const edadValue = document.getElementById('edad').value;
+            const sexo = document.getElementById('sexo').value;
+            const curp = document.getElementById('curp').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const correo = document.getElementById('correo').value.trim();
+            const direccion = document.getElementById('direccion').value.trim();
+            const tipoSangre = document.getElementById('tipoSangre').value;
+            const factorRh = document.getElementById('factorRh').value;
+            const pesoValue = document.getElementById('peso').value;
+            const ultimaDonacion = document.getElementById('ultimaDonacion').value.trim();
+            const embarazada = document.getElementById('embarazada').value;
+            const enfermedades = document.getElementById('enfermedades').value;
+            const cirugias = document.getElementById('cirugias').value;
+            const tatuajes = document.getElementById('tatuajes').value;
+            const medicamentos = document.getElementById('medicamentos').value;
+            const alcohol = document.getElementById('alcohol').value;
+            const disponible = document.getElementById('disponible').value;
+            const fechaRegistro = document.getElementById('fechaRegistro').value.trim();
+            const resultado = document.getElementById('donanteResultado');
+
+            if (!nombre) {
+                resultado.textContent = 'Debe ingresar el nombre del donante.';
+                return;
+            }
+            const edad = parseInt(edadValue, 10);
+            if (Number.isNaN(edad)) {
+                resultado.textContent = 'Ingrese un valor válido para la edad.';
+                return;
+            }
+            const peso = parseFloat(pesoValue);
+            if (Number.isNaN(peso)) {
+                resultado.textContent = 'Ingrese un valor válido para el peso.';
+                return;
+            }
+
+            const donante = {
+                nombre,
+                edad,
+                sexo,
+                curp,
+                telefono,
+                correo,
+                direccion,
+                tipo_sangre: tipoSangre,
+                factor_rh: factorRh,
+                peso,
+                ultima_donacion: ultimaDonacion,
+                embarazada_lactando: sexo === 'M' ? embarazada : 'no aplica',
+                enfermedades,
+                cirugias,
+                tatuajes,
+                medicamentos,
+                alcohol,
+                disponible,
+                fecha_registro: fechaRegistro
+            };
+
+            const razonesNo = [];
+            if (edad < 18) razonesNo.push('Edad menor a 18 años');
+            if (enfermedades === 'si') razonesNo.push('Tiene una enfermedad que impide donar');
+            if (tatuajes === 'si') razonesNo.push('Se tatuó hace menos de un año');
+            if (medicamentos === 'si') razonesNo.push('Tomó medicamento en las últimas 48 horas');
+            if (alcohol === 'si') razonesNo.push('Tomó alcohol en las últimas 48 horas');
+            if (disponible === 'no') razonesNo.push('No está disponible para donar');
+
+            if (razonesNo.length > 0) {
+                donante.disponible = 'no';
+            }
+
+            const estado = razonesNo.length > 0
+                ? 'No disponible para donar: ' + razonesNo.join('; ')
+                : 'Disponible para donar.';
+
+            donantes.push(donante);
+            resultado.textContent = `Donante registrado correctamente.\nEstado: ${estado}`;
+            limpiarFormularioDonante();
+            console.log('Donantes:', donantes);
+        }
+
+        function buscarDonanteReceptor() {
+            const tipoNecesitado = document.getElementById('receptorTipo').value;
+            const receptorNombre = document.getElementById('receptorNombre').value.trim();
+            const receptorTelefono = document.getElementById('receptorTelefono').value.trim();
+            const receptorCorreo = document.getElementById('receptorCorreo').value.trim();
+            const receptorCiudad = document.getElementById('receptorCiudad').value.trim();
+            const resultado = document.getElementById('receptorResultado');
+
+            if (!receptorNombre || !receptorTelefono || !receptorCorreo || !receptorCiudad) {
+                resultado.textContent = 'Debe completar todos los datos del receptor antes de buscar donantes.';
+                return;
+            }
+
+            const compatibles = COMPATIBILIDAD[tipoNecesitado] || [];
+            const disponibles = donantes.filter(d => compatibles.includes(d.tipo_sangre) && d.disponible !== 'no');
+
+            if (disponibles.length === 0) {
+                resultado.textContent = `No hay donantes disponibles para el tipo de sangre ${tipoNecesitado}.`;
+                return;
+            }
+
+            let texto = `Donantes compatibles para ${tipoNecesitado}:\n\n`;
+            disponibles.forEach((d, index) => {
+                texto += `Donante ${index + 1}:\n`;
+                texto += `Nombre: ${d.nombre}\n`;
+                texto += `Edad: ${d.edad}\n`;
+                texto += `Tipo de sangre: ${d.tipo_sangre}${d.factor_rh}\n`;
+                texto += `Teléfono: ${d.telefono}\n`;
+                texto += `Correo: ${d.correo}\n`;
+                texto += `Disponible: ${d.disponible}\n`;
+                texto += '------------------------\n';
+            });
+
+            resultado.textContent = texto;
+            console.log('Receptor:', { receptorNombre, receptorTelefono, receptorCorreo, receptorCiudad, tipoNecesitado });
+        }
+
+        actualizarEmbarazo();
+    </script>
+</body>
+</html>
